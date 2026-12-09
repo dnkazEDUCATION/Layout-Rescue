@@ -1,0 +1,38 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Flutter / Dart build artifacts & generated files
+**/build/
+**/.dart_tool/
+**/.pub-cache/
+**/.pub/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/coverage/
+**/doc/api/
+**/.widget_preview/
+**/app.*.symbols
+**/app.*.map.json
+
+# Android / Gradle build outputs
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+*.apk
+*.aab
+
+# Misc temporary / backup files
+*.log
+*.class
+*.pyc
+~$*.doc
+~$*.docx
