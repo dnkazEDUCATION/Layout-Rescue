@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:layoutrescue/main.dart';
@@ -121,10 +123,31 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: QuizScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Soal 1 (Pemahaman)'), findsOneWidget);
+    final hasTypeBadge =
+        find.text('Pemahaman').evaluate().isNotEmpty ||
+        find.text('Analisis').evaluate().isNotEmpty ||
+        find.text('Simulasi').evaluate().isNotEmpty;
+    expect(hasTypeBadge, isTrue);
     expect(find.text('Soal 1 dari 9'), findsOneWidget);
     expect(find.text('30s'), findsOneWidget);
     expect(find.text('Kirim Jawaban  ✓'), findsOneWidget);
+  });
+
+  test('QuizData.getQuestions randomizes question order without losing questions', () {
+    final ordered = QuizData.getQuestions(category: 'Tipografi', shuffle: false);
+    final shuffled = QuizData.getQuestions(
+      category: 'Tipografi',
+      shuffle: true,
+      random: math.Random(42),
+    );
+
+    expect(ordered.length, 9);
+    expect(shuffled.length, 9);
+    expect(shuffled.map((q) => q.id).toSet(), ordered.map((q) => q.id).toSet());
+    expect(
+      shuffled.map((q) => q.id).toList(),
+      isNot(equals(ordered.map((q) => q.id).toList())),
+    );
   });
 
   testWidgets('Quiz screen 30-second timer counts down and triggers Waktu Habis on timeout', (WidgetTester tester) async {

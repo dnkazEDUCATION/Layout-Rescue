@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,6 +21,8 @@ class QuizScreen extends StatefulWidget {
   final String? initialCategory;
   final String? initialSubTopic;
   final int questionTimeLimitSeconds;
+  final bool shuffleQuestions;
+  final int? randomSeed;
 
   const QuizScreen({
     super.key,
@@ -29,6 +32,8 @@ class QuizScreen extends StatefulWidget {
     this.initialCategory,
     this.initialSubTopic,
     this.questionTimeLimitSeconds = questionDurationSeconds,
+    this.shuffleQuestions = true,
+    this.randomSeed,
   });
 
   @override
@@ -114,11 +119,23 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _loadQuestions() {
+    final rng = widget.randomSeed != null
+        ? math.Random(widget.randomSeed)
+        : math.Random();
     final filtered = QuizData.getQuestions(
       category: _selectedCategory,
       subTopic: _selectedSubTopic,
+      shuffle: widget.shuffleQuestions,
+      random: rng,
     );
-    _questions = filtered.isNotEmpty ? filtered : QuizData.sampleQuestions;
+    if (filtered.isNotEmpty) {
+      _questions = filtered;
+    } else {
+      _questions = List<QuizQuestionModel>.from(QuizData.sampleQuestions);
+      if (widget.shuffleQuestions) {
+        _questions.shuffle(rng);
+      }
+    }
     _currentIndex = 0;
     _selectedOptionIndex = null;
     _selectedPosterIndex = null;
@@ -132,11 +149,11 @@ class _QuizScreenState extends State<QuizScreen> {
   String _getQuestionTypeLabel(QuizType type) {
     switch (type) {
       case QuizType.pemahaman:
-        return 'Soal 1 (Pemahaman)';
+        return 'Pemahaman';
       case QuizType.analisis:
-        return 'Soal 2 (Analisis)';
+        return 'Analisis';
       case QuizType.simulasi:
-        return 'Soal 3 (Simulasi)';
+        return 'Simulasi';
     }
   }
 

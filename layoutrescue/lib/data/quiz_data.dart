@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/quiz_question_model.dart';
 
 class QuizData {
@@ -105,8 +107,10 @@ class QuizData {
   static List<QuizQuestionModel> getQuestions({
     String? category,
     String? subTopic,
+    bool shuffle = false,
+    math.Random? random,
   }) {
-    return sampleQuestions.where((q) {
+    final result = sampleQuestions.where((q) {
       if (category != null &&
           category.isNotEmpty &&
           category != 'Semua Topik' &&
@@ -121,6 +125,11 @@ class QuizData {
       }
       return true;
     }).toList();
+
+    if (shuffle && result.length > 1) {
+      result.shuffle(random ?? math.Random());
+    }
+    return result;
   }
 
   /// Complete 27 questions (9 Sub-Bab x 3 Soal: Pemahaman, Analisis, Simulasi)
